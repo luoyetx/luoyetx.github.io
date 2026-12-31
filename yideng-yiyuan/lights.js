@@ -3,15 +3,84 @@
 const $ = id => document.getElementById(id);
 const bg=$('scene'), sky=$('sky'), view=$('app'), ctx=sky.getContext('2d');
 const settings=$('overlay'), light=matchMedia('(prefers-color-scheme:light)'), reduce=matchMedia('(prefers-reduced-motion:reduce)');
+// 每行依次是灯面题字、祝福标题和小字。交错安排不同主题，按放灯次数依次读出。
 const wishes=[
- ['平安','岁岁平安','每一程出发，都有平安抵达'],
+ ['平安','岁岁平安','每一次出发，都能平安到家'],
  ['团圆','灯火可亲','万家灯火里，有一盏为你而留'],
- ['如意','新岁如意','所行皆坦途，所盼皆如愿'],
- ['喜乐','长乐未央','家人闲坐，灯火可亲'],
- ['顺遂','一路顺风','愿你出发有晴天，归来有笑颜'],
- ['安康','阖家安康','愿一家人，常相伴，常欢喜'],
- ['丰年','花开富贵','春风入户，好事满堂'],
- ['福满','福满人间','山河锦绣，岁月常新']
+ ['如意','新岁如意','去年许的愿，今年都兑现'],
+ ['同行','一路有你','窗外是山河，身旁是你'],
+ ['喜乐','长乐未央','愿你笑起来，还像个孩子'],
+ ['迎春','春风入户','推开家门，撞个满怀的春天'],
+
+ ['顺遂','一路顺风','出发有晴天，归来有笑颜'],
+ ['安康','阖家安康','愿爸妈腿脚好，常陪你远游'],
+ ['添福','福到家门','福字贴得倒，好运来得早'],
+ ['星河','满载星光','愿小小的车窗，装下整条银河'],
+ ['知己','老友常聚','说好的改天见，就在明天'],
+ ['好梦','一夜好眠','今夜枕着月光，睡到自然醒'],
+
+ ['丰年','年年有余','桌上年年有鱼，手头岁岁有余'],
+ ['远行','山海可赴','地图上那颗星，今年就去'],
+ ['成长','茁壮成长','愿小小的你，慢慢长大'],
+ ['得意','春风得意','下一个好消息，写着你的名字'],
+ ['相伴','朝暮相伴','一起看日出，也一起买菜'],
+ ['花开','花开富贵','窗台第一朵花，为你报喜'],
+
+ ['归心','归途有光','再晚回家，巷口也有灯等你'],
+ ['欢笑','笑口常开','愿饭桌上的笑声，比鞭炮响'],
+ ['金榜','金榜题名','落笔有神，合卷有笑'],
+ ['自在','悠然自得','有空晒太阳，有闲听雨落'],
+ ['重逢','久别重逢','那句好久不见，换成一个拥抱'],
+ ['吉祥','吉星高照','抬头有星，低头有喜'],
+
+ ['畅行','路路畅通','一路绿灯，刚好赶上晚霞'],
+ ['长寿','松鹤延年','愿家中长辈，年年笑声爽朗'],
+ ['圆梦','心愿成真','那件念了很久的事，今年成了'],
+ ['甜蜜','日子甜甜','吃到的第一颗橘子，甜到心里'],
+ ['勇气','乘风破浪','愿你敢出发，也敢换个方向'],
+ ['和美','阖家欢乐','围坐一桌，一个都不少'],
+
+ ['踏青','春暖花开','挑个晴天，去赴一场花约'],
+ ['进步','日日精进','昨天那道难题，今天有了答案'],
+ ['知足','小满即安','一盏茶刚好，一颗心自在'],
+ ['喜讯','好事成双','喜报刚进门，好事又敲门'],
+ ['童心','童心常在','看见初雪，还想冲出去玩'],
+ ['相守','白首同心','愿我们白了头，还牵着手走'],
+
+ ['山水','山水相逢','每过一座桥，都有新风景'],
+ ['年味','满屋生香','一闻到年夜饭，就知道到家了'],
+ ['前程','前程似锦','愿脚下的路，越走越宽'],
+ ['清欢','人间清欢','忙完手头事，还有闲心看花'],
+ ['康宁','四季康宁','吃饭香，睡得好，走路带风'],
+ ['纳财','财源广进','钱包鼓一点，眉头松一点'],
+
+ ['同游','说走就走','想去的地方，恰好有人同行'],
+ ['新禧','恭贺新禧','一声过年好，喜气满街跑'],
+ ['登高','步步高升','每上一级台阶，眼前更开阔'],
+ ['相知','心有灵犀','话才说一半，就有人懂你'],
+ ['舒心','眉目舒展','愿眉间的褶子，都来自笑意'],
+ ['良辰','花好月圆','月圆人也齐，灯暖夜还长'],
+
+ ['顺心','诸事顺心','想见的人有空，想走的路正通'],
+ ['朝阳','旭日东升','新年第一缕光，照亮你的窗'],
+ ['有成','学有所成','书里读过的远方，亲自去看看'],
+ ['闲趣','忙里偷闲','周末睡个懒觉，醒来还有早茶'],
+ ['福气','五福临门','开门迎五福，进屋坐一桌'],
+ ['珍惜','常伴左右','多陪爸妈散步，多听几句家常'],
+
+ ['追风','一路生花','摇下车窗，春风捎来一阵花香'],
+ ['丰收','硕果累累','种下的每份用心，都有收成'],
+ ['无忧','无忧无虑','烦恼随灯远去，欢喜留在身边'],
+ ['久长','来日方长','今天没聊够，明天接着聊'],
+ ['鸿运','鸿运当头','新年头一签，抽中上上签'],
+ ['温暖','冬日暖阳','有人暖你的手，有人热你的粥'],
+
+ ['向往','未来可期','愿你一步步，走成想要的模样'],
+ ['满载','满载而归','后备厢里，装满家人的惦记'],
+ ['良缘','喜结良缘','两个人的名字，写上同一张喜帖'],
+ ['焕新','万象更新','翻过旧日历，写下新期待'],
+ ['福满','福满人间','愿千家万户，都有热饭暖灯'],
+ ['大顺','六六大顺','顺风又顺水，顺心更顺意']
 ];
 const key='yideng-yiyuan:1';
 let prefs={count:0,motion:!reduce.matches,words:true};
@@ -24,7 +93,8 @@ const TAU=Math.PI*2, {sin,cos}=Math, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)
 let seed=704;
 const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
 let W=0,H=0,S=0,D=1,base=0,titleY=0,t=0,old=0,frame=0,dead=0,pending=0,pointer=null,held=null;
-let launched=[], flecks=[], sprites=new Map();
+let launched=[], flecks=[];
+const plainGold={word:'',red:false}, plainRed={word:'',red:true};
 const stars=Array.from({length:132},()=>[rnd(),rnd(),rnd()*6,rnd()]);
 const ripples=Array.from({length:115},()=>[rnd(),rnd(),rnd()*6,rnd()]);
 const flock=Array.from({length:26},(_,i)=>({x:rnd(),z:.014+.034*rnd(),s: .013+rnd()*.019,phase:rnd(),a:rnd()*TAU,red:i%4===0}));
@@ -138,8 +208,6 @@ function glow(c,x,y,r,mid,edge) {
 }
 // Templates for the translucent rice paper, curved seams, and the glowing opening.
 function lantern(word,red=false){
- const id=word+(red?'r':'a');
- if(sprites.has(id))return sprites.get(id);
  const object=document.createElement('canvas'), big=word.length>0;
  object.width=object.height=big?720:360;
  const c=object.getContext('2d'),scale=object.width/336;
@@ -178,12 +246,14 @@ function lantern(word,red=false){
  c.fillStyle='#b8480b';c.fill();c.strokeStyle='#ffde70';c.lineWidth=1.6;c.stroke();
  glow(c,0,44.5,25,'#fffde8','#fff894aa');
  c.fillStyle='#fffedb';c.beginPath();c.ellipse(0,46,7.5,2.5,0,0,TAU);c.fill();
- sprites.set(id,object);return object
+ return object
 }
-function lamp(x,y,size,rot,alpha,word='',red=false){
+function lamp(x,y,size,rot,alpha,paper){
  if(alpha<.008||size<.5)return;
+ // 题字画布只随当前的灯保留，远处无字灯共用两张画布。
+ if(!paper.sprite)paper.sprite=lantern(paper.word,paper.red);
  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha=clamp(alpha);
- const r=size*1.55;ctx.drawImage(lantern(word,red),-r,-r,2*r,2*r);ctx.restore()
+ const r=size*1.55;ctx.drawImage(paper.sprite,-r,-r,2*r,2*r);ctx.restore()
 }
 function spark(x,y,n=12){
  if(reduce.matches)return;
@@ -223,7 +293,7 @@ function draw(){
      const y=H*(.735-progress*.82),x=W*f.x+S*(.04*sin(time*.21+f.a));
      const clear=Math.abs(x-W*.5)<Math.min(.225*W,.43*H)&& Math.abs(y-titleY)<H*.18;
      const alpha=clamp(progress*6)*clamp((1-progress)*6)*(clear||!clearOfLandmarks(x,y,f.z*S*.5)?.09:.91);
-     lamp(x,y,f.z*S*(.85+.24*progress),sin(f.a+time*.7)*.13,alpha,'',f.red);
+     lamp(x,y,f.z*S*(.85+.24*progress),sin(f.a+time*.7)*.13,alpha,f.red?plainRed:plainGold);
    }
    // Lanterns in the foreground drift more slowly than the rising wishes.
    const big=[[.185,.47,.107,1.7],[.29,.16,.056,3],[.78,.24,.093,4.4],[.878,.436,.047,2.2],[.32,.528,.039,1.3],[.68,.487,.057,5.8]];
@@ -233,7 +303,7 @@ function draw(){
      const x=centerX+.02*S*cos(time*.19+p),y=centerY+.025*S*sin(time*.38+p);
      if(!clearOfLandmarks(centerX,centerY,S*(.55*z+.032)))continue;
      if(Math.abs(centerY-titleY)<H*.18&&Math.abs(centerX-W*.5)<Math.min(.20*W,.37*H))continue;
-     lamp(x,y,S*z,.105*sin(time*.53+p),.97,'',j%3===0 || j===2);
+     lamp(x,y,S*z,.105*sin(time*.53+p),.97,(j%3===0 || j===2)?plainRed:plainGold);
    }
  }
  for(const l of launched){
@@ -243,9 +313,9 @@ function draw(){
    const q=reduce.matches?.02*p:Math.pow(p,1.23);
    const x=l.x*W+(reduce.matches?0:(sin(a*.83+l.seed)-sin(l.seed))*.042*S+l.wind*S*q);
    const y=(l.y-(l.y+.10)*q)*H;
-   lamp(x,y,s,reduce.matches?0:.078*sin(a*1.45+l.seed),clamp((1-p)*6),l.word,l.red);
+   lamp(x,y,s,reduce.matches?0:.078*sin(a*1.45+l.seed),clamp((1-p)*6),l);
  }
- if(held) lamp(held.x*W,held.y*H,S*.172,0,1,held.word,held.red);
+ if(held) lamp(held.x*W,held.y*H,S*.172,0,1,held);
  for (const f of flecks){
    const a=t-f.start,p=a/f.life;if(p>=1)continue;
    ctx.globalAlpha=1-p;ctx.fillStyle='#ffe196';ctx.beginPath();
