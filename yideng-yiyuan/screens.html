@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一灯一愿 · 屏幕预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061623;color:#ede3c7;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(96%,1920px);margin:0 auto;padding:1.2rem 1vw}
+header,nav,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header,footer{justify-content:space-between}
+h1{font:700 clamp(24px,2.2vw,34px)/1.5 "Noto Serif CJK SC",serif;letter-spacing:.13em;margin:0;color:#ffe2ad}
+small{font:400 16px system-ui;letter-spacing:.08em;color:#bbced9;margin-left:12px}
+button,a{display:inline-block;color:#d4e0e5;text-decoration:none;border:1px solid #aacedd55;background:#0d2333;padding:9px 15px;border-radius:24px;font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
+button[aria-pressed=true]{background:#ffe2ad;color:#2f2415;border-color:#ffe2ad}
+a{border-color:#ebc88666;background:transparent;color:#ebc886}
+button:hover,a:hover{border-color:#ffe2ad}
+#stage{display:flex;align-items:center;justify-content:center;margin:1.2rem auto 1rem;min-height:85px}
+#screen{overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px #9eb3c13d;position:relative}
+iframe{border:0;display:block;transform-origin:0 0;position:absolute;inset:0}
+output{color:#fae0ae}
+footer{color:#a9bfcc;font-size:15px;padding-bottom:1em;gap:6px 18px}
+@media(max-width:680px){main{width:92%}button,a{font-size:14px;padding:8px 12px}nav{gap:6px}small{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>一灯一愿<small>屏幕预览</small></h1>
+<nav aria-label="模拟窗口尺寸">
+<button data-size="1280,720" aria-pressed="false">小窗</button>
+<button data-size="2880,1620" aria-pressed="true">单屏</button>
+<button data-size="3840,1080" aria-pressed="false">超宽屏</button>
+<button data-size="6144,2048" aria-pressed="false">6K 全景</button>
+<a href="index.html">打开原版</a>
+</nav>
+</header>
+<div id="stage"><div id="screen"><iframe id="frame" title="新春放灯互动预览" width="2880" height="1620" allowfullscreen></iframe></div></div>
+<footer><output id="status" aria-live="polite">正在载入</output><span>点击画面放灯。这里模拟的是浏览器窗口尺寸，实际清晰度取决于设备屏幕。</span></footer>
+</main>
+<script>
+const frame=document.getElementById('frame'),stage=document.getElementById('stage'),screenBox=document.getElementById('screen');
+const buttons=[...document.querySelectorAll('button[data-size]')];
+let width=2880,height=1620;
+function describe(){
+  let note='在画面右上角的设置中查看背景分辨率';
+  try{
+    const doc=frame.contentDocument,canvas=doc?.getElementById('sky'),size=doc?.getElementById('resolution')?.textContent;
+    if(size&&canvas)note='背景 '+size+'　动画 '+canvas.width+' × '+canvas.height;
+  }catch{}
+  const text='窗口 '+width+' × '+height+'　'+note;
+  const output=document.getElementById('status');
+  if(output.textContent!==text)output.textContent=text;
+}
+function fit(){
+  const h=Math.max(180,innerHeight-stage.getBoundingClientRect().top-88);
+  const scale=Math.min(1,stage.clientWidth/width,h/height);
+  screenBox.style.width=width*scale+'px';screenBox.style.height=height*scale+'px';
+  frame.style.transform='scale('+scale+')';
+  describe();
+}
+for(const button of buttons)button.onclick=()=>{
+  [width,height]=button.dataset.size.split(',').map(Number);
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+  frame.width=width;frame.height=height;fit();
+};
+frame.addEventListener('load',()=>{
+  const doc=frame.contentDocument;
+  if(doc)new MutationObserver(describe).observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['width','height']});
+  describe();
+});
+window.addEventListener('resize',fit);
+fit();frame.src='index.html';
+</script>
+</body>
+</html>

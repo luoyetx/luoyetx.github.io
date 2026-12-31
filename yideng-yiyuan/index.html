@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071c34">
+<title>一灯一愿 · 新春祈愿</title>
+<style>
+:root{color-scheme:dark light;--gold:#ffe8af;--ink:#081f35;--line:#e8c17a6b;--pane:#082037f7;--text:#fff2cf;--note:#cbd9dc;--serif:"STKaiti","KaiTi","Kaiti SC","Noto Serif CJK SC","Songti SC","SimSun",serif;--gutter:clamp(16px,3vmin,48px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,html,main{position:relative;margin:0;width:100%;height:100%;overflow:hidden;background:#06172e;color:var(--text);font-family:"PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif}
+button{border:0;background:transparent;font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffc95a;outline-offset:3px}
+main{isolation:isolate;background:linear-gradient(#03152b,#051d31 65%,#07243a);user-select:none;-webkit-user-select:none}
+#scene{position:absolute}
+#scene img{display:block;width:100%;height:100%}
+#scene.fadeSky{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+#scene.extend::before,#scene.extend::after{content:"";position:absolute;inset:0;background:var(--panorama) center/100% 100% no-repeat;transform:translateX(-100%) scaleX(-1)}
+#scene.extend::after{transform:translateX(100%) scaleX(-1)}
+#sky,.shade{position:absolute;inset:0;width:100%;height:100%}
+#scene,.shade,.title,#tip,#rotate{pointer-events:none}
+.shade{background:linear-gradient(#010b1b45,transparent 25%,transparent 80%,#0313234a),radial-gradient(ellipse at center,transparent 60%,#000a1d38)}
+#sky{touch-action:pinch-zoom;cursor:pointer;outline-offset:-5px}
+nav{position:absolute;right:max(var(--gutter),env(safe-area-inset-right));top:max(var(--gutter),env(safe-area-inset-top));display:flex;gap:clamp(10px,1.6vmin,24px)}
+.round{display:grid;place-items:center;width:clamp(46px,6.2vmin,82px);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:#061b2e99;box-shadow:inset 0 0 16px #06162c4d;color:#ffeac0;transition:background .18s,transform .18s}
+.round svg{width:57%;height:57%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.round:active{transform:scale(.94);background:#9961309c}
+@media (hover:hover){.round:hover{background:#17415bfd;border-color:#f6d89a}}
+#contract,[data-full] #expand{display:none}
+[data-full] #contract{display:block}
+.title{position:absolute;left:50%;top:var(--titleY,30%);width:max-content;max-width:96%;transform:translate(-50%,-50%);text-align:center;color:#ffefc5;filter:drop-shadow(0 4px 10px #001326b0);font-size:clamp(34px,min(6.7vw,13vh),180px)}
+h1{margin:0;display:flex;align-items:center;justify-content:center;gap:.09em;font:700 1em/1.25 var(--serif)}
+#word{letter-spacing:.115em;padding-left:.115em;background:linear-gradient(170deg,#fffad9 2%,#ffde97 54%,#e9ac58 96%);color:#ffe3a8;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#stamp{writing-mode:vertical-rl;display:inline-flex;align-items:center;justify-content:center;line-height:1;letter-spacing:.065em;font:600 .214em/1 var(--serif);padding:.2em .115em .15em;color:#ffe0a7;background:#a52c1c;border:1px solid #f6a667;box-shadow:0 0 0 2px #a52c1c;border-radius:.15em;transform:rotate(3deg)}
+.intro{display:flex;align-items:center;justify-content:center;gap:.84em;font:500 clamp(15px,min(1.55vw,2.8vh),40px)/1.5 var(--serif);letter-spacing:.16em;margin:.84em auto 0;color:#ffe8bd;text-shadow:0 1px 6px #001933}
+.intro::before,.intro::after{content:"";display:block;width:2.5em;height:1px;background:linear-gradient(to right,transparent,#e3b96c)}
+.intro::after{transform:rotate(180deg)}
+.title.bless{font-size:clamp(30px,min(5vw,10vh),133px)}
+.title.bless .intro{letter-spacing:.28em}
+.reveal{animation:reveal .75s ease-out}
+@keyframes reveal{0%{opacity:0;translate:0 10px}100%{opacity:1;translate:0 0}}
+#tip,#rotate{position:absolute;left:50%;transform:translate(-50%,0);width:max-content;max-width:90%;text-align:center;font-size:clamp(14px,2vmin,26px);border-radius:24px;padding:.54em 1.15em;line-height:1.6;background:#05192aed;color:#fff3d1;border:1px solid #ffd9a752}
+#tip{bottom:14%;z-index:4}
+#rotate{display:none;bottom:max(16px,env(safe-area-inset-bottom))}
+#overlay{position:absolute;inset:0;background:#020d20a6;display:flex;align-items:center;justify-content:center;padding:var(--gutter);z-index:2}
+[hidden]{display:none!important}
+.sheet{background:var(--pane);border:1px solid var(--line);border-radius:22px;max-height:100%;width:min(94vw,28em);padding:1.45em;overflow-y:auto;overscroll-behavior:contain;font-size:clamp(17px,2.3vmin,30px);box-shadow:0 12px 80px #010b20aa}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:1em}
+header{margin-bottom:.8em}
+h2{font:700 1.5em/1.3 var(--serif);margin:0;letter-spacing:.12em}
+#close{width:2.65em;height:2.65em;background:transparent;color:inherit}
+.row{width:100%;padding:1em 0;border-top:1px solid var(--line);text-align:left}
+.row strong{font-weight:500;word-break:break-all;text-align:right}
+.row>span:first-child{flex-shrink:0}
+.note{font-size:.88em;color:var(--note);line-height:1.85;margin:.5em 0 .4em}
+.switch{width:2.9em;height:1.65em;border-radius:1em;background:#75858e;display:flex;align-items:center;padding:.16em}
+.switch:after{content:'';height:1.33em;width:1.33em;border-radius:50%;background:white;box-shadow:0 1px 5px #0003;transition:transform .2s}
+[aria-checked=true] .switch{background:#b54925}
+[aria-checked=true] .switch:after{transform:translateX(1.24em)}
+@media (max-aspect-ratio:1/1){
+ #rotate{display:block;top:max(var(--gutter),env(safe-area-inset-top));left:max(var(--gutter),env(safe-area-inset-left));bottom:auto;transform:none;padding:.52em .85em;max-width:calc(100% - 150px)}
+ .intro{letter-spacing:.08em;gap:.5em}
+ .intro:before,.intro:after{width:1.3em}
+ .title{font-size:clamp(36px,12.6vw,80px)}
+ .title.bless{font-size:clamp(30px,10vw,72px)}
+}
+@media (max-height:430px){:root{--gutter:12px}.round{width:42px}.intro{margin-top:.46em}.title{font-size:min(10.9vh,8vw)}.title.bless{font-size:min(9.5vh,7vw)}}
+@media(prefers-color-scheme:light){
+ :root{--line:#ba86425e;--text:#532917;--note:#634336;--pane:#fff5dfee}
+ #scene img{filter:brightness(1.06) saturate(1.025)}
+ #scene.extend::before,#scene.extend::after{filter:brightness(1.06) saturate(1.025)}
+ .shade{background:linear-gradient(#08152d27,transparent 35%,#ef8e2609 60%,#4020081e)}
+ .round{background:#162843ac;border-color:#fdd58d87;color:#fff0ce}
+ .intro{color:#fff3d6}
+ #word{background-image:linear-gradient(165deg,#fffae4,#ffe9ad 53%,#f9bf65)}
+ .sheet{background:#fff3dcfa}
+}
+@media(prefers-reduced-motion:reduce){.reveal{animation:none}*{transition:none!important}}
+@media(max-width:500px){.title.bless .intro{letter-spacing:.05em}.intro{font-size:clamp(12px,3.6vw,16px)}.sheet{font-size:16px;padding:1.1em}.row{gap:.3em}.title{top:max(105px,var(--titleY))}}
+@media(max-height:460px){.sheet{padding:.9em 1.15em}.row{padding:.52em 0}.note{line-height:1.5}header{margin-bottom:.3em}}
+@media(max-width:600px) and (min-aspect-ratio:1/1){.title{top:max(96px,var(--titleY))}.intro{font-size:13px}}
+</style>
+</head>
+<body>
+<main id="app">
+<div id="scene" aria-hidden="true"></div>
+<div class="shade"></div>
+<canvas id="sky" role="button" aria-label="轻触放飞心愿灯，也可按住拖动后松手" tabindex="0"></canvas>
+<div class="title" id="title" aria-live="polite" aria-atomic="true"><h1><span id="word">一灯一愿</span><span id="stamp">新春</span></h1><div class="intro" id="hint">轻触屏幕，放飞心愿灯</div></div>
+<nav aria-label="场景控制">
+<button id="full" class="round" aria-label="进入全屏" title="进入全屏">
+<svg viewBox="0 0 24 24"><path id="expand" d="M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15"/><path id="contract" d="M4 9H9V4 M15 4V9H20 M20 15H15V20 M9 20V15H4"/></svg>
+</button>
+<button id="settings" class="round" aria-label="设置" title="设置"><svg viewBox="0 0 24 24"><path d="M10 2.5h4l.68 2.35 1.93 1.1 2.35-.54 2.06 3.53-1.69 1.82v2.46l1.69 1.84-2.06 3.53-2.35-.54-1.93 1.11L14 21.5h-4l-.68-2.34-1.93-1.11-2.35.54-2.06-3.53 1.69-1.84v-2.46l-1.69-1.82 2.06-3.53 2.35.54 1.93-1.1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+</nav>
+<div id="rotate">横屏欣赏更佳</div>
+<div id="tip" role="status" hidden></div>
+<div id="overlay" hidden>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingTitle">
+<header><h2 id="settingTitle">设置</h2><button class="round" id="close" aria-label="关闭设置"><svg viewBox="0 0 24 24"><path d="M6 6l12 12 M6 18L18 6"/></svg></button></header>
+<div class="row"><span>创作者</span><strong id="author">luoyetx</strong></div>
+<div class="row"><span>背景分辨率</span><strong id="resolution">加载中…</strong></div>
+<div class="row"><span>已放飞</span><strong id="total">0 盏</strong></div>
+<button class="row" id="motion" role="switch" aria-checked="true"><span>远处的天灯</span><span class="switch"></span></button>
+<button class="row" id="words" role="switch" aria-checked="true"><span>显示祝福语</span><span class="switch"></span></button>
+<p class="note">轻触放灯，或按住屏幕，拖到喜欢的位置再松手。每盏灯都捎着一句新春祝福。</p>
+</section>
+</div>
+</main>
+<script src="author.js"></script>
+<script src="lights.js"></script>
+</body></html>
